@@ -251,8 +251,8 @@ git worktree remove <path>
 
 ## 与其他流程的衔接
 
-- **创建 worktree** → 走 `project-lifecycle.md` 阶段③规划
-- **开发** → 走五步闭环（对齐→固定→规划→实现→复盘）
+- **创建 worktree** → 走 `project-lifecycle.md` 阶段③（切）
+- **开发** → 回 `SKILL.md` 走 ④ 做 与 ⑤ 证 的循环
 - **子 Agent 驱动** → 走 `subagent-driven-development.md`（多 Agent 多 worktree）
 - **收尾** → 走 `finishing-branch.md`（Merge/PR/Keep/Discard）
 - **清理** → 更新 HANDOFF.md 记录

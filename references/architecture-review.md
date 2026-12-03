@@ -9,7 +9,7 @@
 ## 铁律三条
 
 1. **子 Agent 的发现是假设，不是事实。** 它只负责"看"，不负责"定"。凡影响正确性的，必须自己实证。
-2. **体检阶段只读不写。** 不改代码、不提交、不推GitHub。发现问题只报告，改不改由用户拍板。
+2. **审查对源码只读。** 可以生成和校验下述报告产物，但不修改被审源码，不自动暂存、提交或推送。发现问题只报告，改不改由用户拍板。
 3. **判定"不是问题"的也要记录。** 否则下次体检会重复提同样的东西，白耗一轮。
 
 ---
@@ -69,11 +69,11 @@
 
 ## 阶段二：出HTML 报告 + findings.json
 
-写**自包含HTML 到系统临时目录**（不要落进仓库），文件名 `architecture-review-<时间戳>.html`。写完为用户打开（Windows `start`；macOS `open`；Linux `xdg-open`），告知绝对路径。
+在系统临时目录生成 `architecture-review-<时间戳>.html`，从该处预览并告知绝对路径。只有用户明确要求留档，才把这份 HTML 复制到指定的项目目录；不要为预览在仓库里生成副本。
 
 ### 同时产出机器可读 findings.json
 
-HTML 给人看，**findings.json 给机器消费**（后续 CI、跨会话对比、自动化跟踪）。与 HTML 放同一临时目录，格式按 `report-schema.json`：
+HTML 给人看，**findings.json 给机器消费**（后续 CI、跨会话对比、自动化跟踪）。将 `findings.json` 写入项目指定的报告目录；未指定先确认，不跟随 HTML 写入临时目录。下文命令从技能根目录运行，将 `<项目指定报告目录>` 替换为实际绝对路径。格式按 `report-schema.json`：
 
 - `meta`：repo、时间戳、范围、`read_only: true`
 - `findings[]`：每条带 `id`（全局连续）、`category`（correctness / architecture / decision_gap）、**`verdict`（confirmed / needs_validation / rejected）**、files（带行号）、problem（具体场景）、evidence（correctness+confirmed 必填）、fix（具体到改哪几处）、hit_count、recommendation、deferred
@@ -82,13 +82,13 @@ HTML 给人看，**findings.json 给机器消费**（后续 CI、跨会话对比
 **写完必须过校验**（零依赖，标准库即可）：
 
 ```bash
-python references/validate_report.py <findings.json>            # 校验，失败时落 repair receipt
-python references/validate_report.py <findings.json> --repair   # 只让校验器做「有边界的自动修复」
+python references/validate_report.py "<项目指定报告目录>/findings.json"            # 校验，失败时落 repair receipt
+python references/validate_report.py "<项目指定报告目录>/findings.json" --repair   # 只让校验器做「有边界的自动修复」
 ```
 
 校验不过（编号断档、confirmed 缺证据、修法含糊）→ 修数据再重跑，不许跳过。
 
-**失败时校验器会落一份 `repair receipt`（`<findings>.receipt.json`）**，每条问题都指明**精确的局部修复**：`path`（精确位置）+ `rule`（触发的规则）+ `found`（实际值）+ `expected`（应有值）+ `repair`（照着改的指令）+ `auto`（能否自动修）。照着 `repair` 定点改，**无关结构别动**。
+**失败时校验器会落一份 `repair receipt`（与输入文件同目录：`<项目指定报告目录>/findings.json.receipt.json`）**，每条问题都指明**精确的局部修复**：`path`（精确位置）+ `rule`（触发的规则）+ `found`（实际值）+ `expected`（应有值）+ `repair`（照着改的指令）+ `auto`（能否自动修）。照着 `repair` 定点改，**无关结构别动**。
 
 只有 `auto: true` 的项（目前仅 `ids.sequential` 编号重排）能加 `--repair` 让校验器代劳；代劳后还要**复检通过才原子替换**，原文件留 `.bak` 作 last-good——复检没过就放弃替换，绝不落半成品。语义类问题（缺证据、枚举错、修法含糊）一律不自动修，必须你或 Agent 判断。
 
@@ -101,7 +101,7 @@ python references/validate_report.py <findings.json> --repair   # 只让校验�
 - **台账是"我们声称要审什么"的唯一真相源**：`references/coverage-ledger.json` 声明了体检应覆盖的全部维度（C 正确性 / A 架构 / D 决策缺口 / M 报告完整性），每条带 `severity_if_skipped`（跳过它的代价）和 `always`（是否每会话必查的基线）。
 - **双校验**：
   1. **台账自身良构（第一道）**：`python references/validate_coverage_ledger.py references/coverage-ledger.json` —— 维度 id 不重复、类别/严重度合法、`covered_by` 指向的文件确实存在。
-  2. **覆盖交叉校验（第二道，可选）**：`python references/validate_coverage_ledger.py references/coverage-ledger.json --findings <findings.json>` —— 列出每个 `always:true` 基线维度本会话有没有覆盖；**零发现不等于"审过了"**，必须显式确认本范围确实不含该风险、或在报告写明跳过理由。纯提示，不阻断出报告。
+  2. **覆盖交叉校验（第二道，可选）**：`python references/validate_coverage_ledger.py references/coverage-ledger.json --findings "<项目指定报告目录>/findings.json"` —— 列出每个 `always:true` 基线维度本会话有没有覆盖；**零发现不等于"审过了"**，必须显式确认本范围确实不含该风险、或在报告写明跳过理由。纯提示，不阻断出报告。
 - **纪律：每个候选交给独立验证者证伪。** security-audit 的关键手法——每条候选发现不交给原探索者"证真"，而是交给一个独立（最好新会话）的验证者，其**唯一任务是否定它**：找反例、找前提不成立的证据。只有"证伪失败"的候选才升级为 finding。这直接强化了本文件阶段一的铁律一（子 Agent 的发现是假设不是事实）：探索者与验证者分离，避免"自己提的自己信"。
 
 > 台账与 findings 是两份独立文件，刻意不互填字段：台账只声明"要审什么"，findings 只记录"审出了什么"。交叉校验时按 `category` 软匹配（findings 不带 `ledger_id`，保持 schema 简单），所以第二道是**提示性**的——它告诉你"哪些基线维度本会话零发现"，由人判断是否真没有。
@@ -200,14 +200,14 @@ python references/validate_report.py <findings.json> --repair   # 只让校验�
 
 ### 3. 明确声明本次没动什么
 
-报告收尾写清："本次体检只读，未修改代码 / 未提交 / 未推送。" 让用户知道边界在哪。
+报告收尾列出 HTML 预览、findings 和实际生成的 receipt 的路径；如已按要求留档，也列出 HTML 副本路径。注明：「审查对源码只读；报告产物已写入，未提交、未推送。」
 
 ---
 
 ## 输出检查清单
 
-- [ ] 报告落在系统临时目录，**没污染仓库**？
-- [ ] **findings.json 已产出且 `validate_report.py` 校验通过**？三级裁定（confirmed / needs_validation / rejected）分布合理？
+- [ ] HTML 从系统临时目录预览并给出绝对路径？仅在用户明确要求留档时才复制到指定项目目录？
+- [ ] `findings.json` 已写入项目指定报告目录，并通过 `validate_report.py`？若校验曾失败，失败时的 `findings.json.receipt.json` 是否写在同目录？三级裁定（confirmed / needs_validation / rejected）分布合理？
 - [ ] 三类发现（bug / 架构 / 决策缺口）都覆盖了？分类清楚？
 - [ ] **每条发现都带证据等级**？影响正确性的都**实测复现**了？
 - [ ] bug 类都给了**实测证据**（输入→实际→期望）和**触发频率**？
@@ -219,4 +219,4 @@ python references/validate_report.py <findings.json> --repair   # 只让校验�
 - [ ] **没在报告阶段就急着给接口设计**？
 - [ ] 暂缓项写了挂账 + 触发条件？决策缺口单独提请用户拍板？
 - [ ] **`coverage-ledger.json` 维度已声明 + `validate_coverage_ledger.py` 通过**？`always:true` 基线维度本会话的覆盖情况已确认（零发现须显式确认或写明跳过理由）？
-- [ ] 声明了"本次只读，未改代码"？
+- [ ] 已区分只读的被审源码与本次写入的产物，并确认未自动暂存、提交或推送？
