@@ -1,7 +1,5 @@
 # vibe-coding
 
-> **v2 本地审核副本**：仅供在工作区查看，未覆盖已安装的技能，未发布。
-
 > 用 AI 结对编程，但每一轮都留下可验证的痕迹。
 
 这个技能只做一件事：把「让 AI 写代码」从一次性的碰运气，变成**每轮只推进一个能被验证的小片，并把结论写进文件**。
@@ -77,15 +75,17 @@
 
 ## 安装
 
-**查看本地 v2（无需安装）**：直接在工作区打开本 README 和同目录的 [`SKILL.md`](SKILL.md)。审核时不要复制到技能目录，也不要推送此副本。
+用户级安装，所有项目可用。
 
-**安装正式版（WorkBuddy）**：下面的 `clone` 从正式版仓库安装到用户级技能目录，不用于查看本地 v2。
+**WorkBuddy**
 
 ```bash
 git clone https://github.com/MeloFang/vibe-coding.git ~/.workbuddy/skills/vibe-coding
 ```
 
-**安装正式版（其他 Agent）**
+或把 `vibe-coding/` 整个目录拷进 `~/.workbuddy/skills/`。
+
+**其他 Agent**
 
 技能就是一个文件夹 + 一个 `SKILL.md`，放进目标 Agent 的技能目录即可：
 
@@ -145,13 +145,13 @@ vibe-coding/
 
 ## 方法论的来源
 
-下表记录历来参考过的九个开源上游及其取舍。它是方法论的历史来源表，不是 v2 的执行清单；列出某个来源不代表今天仍沿用它的规则。只借鉴方法，不复制源码。
+下表记录历来参考过的九个开源上游及其取舍。它是方法论的历史来源表，不是执行清单；列出某个来源不代表今天仍沿用它的规则。只借鉴方法，不复制源码。
 
 | 上游 | 贡献 | 取舍 |
 |:---|:---|:---|
 | [tradecatlabs/vibe-coding-cn](https://github.com/tradecatlabs/vibe-coding-cn) | 规划驱动、单一 `AGENTS.md` 三段式、道法术器心法 | 全部吸收，心法压成六拍的判据 |
 | [mattpocock/skills](https://github.com/mattpocock/skills) | 设计树对齐、GLOSSARY/ADR、TDD 垂直切片、深模块词汇、架构体检、交接、SKILL 写法 | 全部吸收；`CONTEXT.md` 更名 `GLOSSARY.md` |
-| [anthropics/skills](https://github.com/anthropics/skills) | `frontend-design`（早期前端设计参考） | v2 已移除 ④ 中的前端口号，仅保留历史出处 |
+| [anthropics/skills](https://github.com/anthropics/skills) | `frontend-design`（早期前端设计参考） | 仅作历史出处；前端口号已从 ④ 移除 |
 | [obra/superpowers](https://github.com/obra/superpowers) | 7 项工程优化：会话诊断、分支收尾、子 Agent 并行、Worktree、任务间审查、接收审查、TDD 强制 | 全部吸收 |
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | 决策阶梯、Never cut、shortcut 注释、审查四段式 | **不采纳**"trivial 改动不用测试" |
 | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | 三级裁定、机器可读报告 + schema + 校验器、coverage-ledger | 借裁定思想与产物形态；沙盒全审流程未引入 |
