@@ -26,6 +26,10 @@
 | **⑤ 证** | 测试全绿 + 对着成功标准逐条核对，**人来下结论** | 看着对、一跑崩 |
 | **⑥ 收** | 更新活文档、清临时物、决定合并还是丢弃 | 接手的人看不懂、不敢动 |
 
+![vibe-coding 六拍工作流](docs/vibe-coding-six-beats.png)
+
+上图可点开放大；[交互式 HTML 版](docs/vibe-coding-six-beats.html) 支持缩放、拖拽与筛看节点（GitHub 上打开后点 **Raw** 即可在浏览器里交互查看，也可下载到本地离线打开）。
+
 写一段代码走一遍，开一个项目也走一遍——区别只在①问得多深、②写几份文件。这不是流水线，是环：⑤ 失败就退回 ①（方向错了）或 ③（切错了）。
 
 细节、判据、铁律全在 [`SKILL.md`](SKILL.md)；`references/` 是配套材料，默认不读，卡住时才查。
@@ -102,6 +106,9 @@ git clone https://github.com/MeloFang/vibe-coding.git ~/.workbuddy/skills/vibe-c
 vibe-coding/
 ├── SKILL.md                    # 主文件：六拍 + 铁律 + 输出约定 + 材料地图
 ├── README.md                   # 本文件
+├── docs/
+│   ├── vibe-coding-six-beats.png    # 六拍工作流静态预览（README 内联）
+│   └── vibe-coding-six-beats.html   # 六拍工作流交互版（自包含，可离线打开）
 └── references/
     │
     │  ── 走①②③ 时用 ──
